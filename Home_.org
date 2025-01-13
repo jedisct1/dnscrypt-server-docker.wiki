@@ -1,0 +1,67 @@
+Welcome to the dnscrypt-server-docker wiki!
+import matplotlib.pyplot as plt
+import numpy as np
+
+class Neuron:
+    def __init__(self, initial_coords, growth_rate, 
+                 nutrients, stimuli, 
+                 light_sensitivity, preferred_frequency):
+        self.coords = initial_coords
+        self.growth_rate = growth_rate
+        self.nutrients = nutrients
+        self.stimuli = stimuli
+        self.light_sensitivity = light_sensitivity
+        self.preferred_frequency = preferred_frequency
+
+    def grow(self, light_frequency):
+        growth_factor = 1.0 
+        for nutrient, level in self.nutrients.items():
+            growth_factor *= level 
+        for stimulus, level in self.stimuli.items():
+            growth_factor *= level 
+
+        # Calculate light frequency influence
+        frequency_match = np.exp(-((light_frequency - self.preferred_frequency) ** 2) / (2 * self.light_sensitivity**2))
+        growth_factor *= frequency_match
+
+        self.coords.append([self.coords[-1][0] - self.growth_rate * growth_factor, 
+                            self.coords[-1][1] + self.growth_rate * growth_factor])
+
+def plot_neurons(neurons, light_frequency):
+    """
+    Plots neurons with growth influenced by nutrients, stimuli, and light frequency.
+
+    Args:
+        neurons: A list of Neuron objects.
+        light_frequency: The current light frequency.
+    """
+    plt.figure(figsize=(5, 5))
+    for neuron in neurons:
+        neuron.grow(light_frequency)  # Grow neurons based on current light frequency
+        x_coords = [coord[0] for coord in neuron.coords]
+        y_coords = [coord[1] for coord in neuron.coords]
+        plt.plot(x_coords, y_coords, label=f"Neuron {neurons.index(neuron) + 1}")
+
+    plt.xlabel('X Coordinate')
+    plt.ylabel('Y Coordinate')
+    plt.title(f'Neuron Growth: Diamond Formation (Light Frequency: {light_frequency:.2f})')
+    plt.legend()
+    plt.grid(True)
+    plt.show()
+
+# Example usage:
+
+# Define initial conditions for two neurons with different preferred frequencies
+neuron1 = Neuron(initial_coords=[[0, 1]], growth_rate=0.1, 
+                 nutrients={'ATP': 0.9, 'Amino Acids': 0.8}, 
+                 stimuli={'Growth Factor A': 1.1, 'Growth Factor B': 0.9},
+                 light_sensitivity=0.5, preferred_frequency=50) 
+
+neuron2 = Neuron(initial_coords=[[0, 0]], growth_rate=0.15, 
+                 nutrients={'ATP': 0.85, 'Amino Acids': 0.95}, 
+                 stimuli={'Growth Factor A': 1.0, 'Growth Factor B': 1.05},
+                 light_sensitivity=0.3, preferred_frequency=70)
+
+# Simulate growth with a specific light frequency
+light_frequency = 60  # Adjust this value to observe changes in growth
+plot_neurons([neuron1, neuron2], light_frequency) 
